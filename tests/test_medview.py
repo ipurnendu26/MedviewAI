@@ -125,17 +125,20 @@ from src.ml.inference import get_ensemble, CLASS_NAMES
 
 
 class TestInference:
-    def test_ensemble_returns_valid_output(self):
-        from src.ml.inference import get_ensemble
-
+    def test_inference_requires_trained_model_artifacts(self):
+        """The application must never emit random placeholder predictions."""
         ensemble = get_ensemble()
         dummy_image = np.random.rand(64, 64).astype(np.float32)
-        result = ensemble.predict(dummy_image)
 
-        assert "predictions" in result
-        assert "raw_scores" in result
-        assert "top_finding" in result
-        assert len(result["raw_scores"]) == len(CLASS_NAMES)
+        if ensemble._has_any_model():
+            result = ensemble.predict(dummy_image)
+            assert "predictions" in result
+            assert "raw_scores" in result
+            assert "top_finding" in result
+            assert len(result["raw_scores"]) == len(CLASS_NAMES)
+        else:
+            with pytest.raises(RuntimeError, match="no trained model artifacts"):
+                ensemble.predict(dummy_image)
 
 
 
