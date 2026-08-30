@@ -121,21 +121,31 @@ class TestSchemas:
 # Inference smoke test
 # ===================================================================
 
-from src.ml.inference import get_ensemble, CLASS_NAMES
+from src.ml.inference import KerasEnsemble, ModelUnavailableError
 
 
 class TestInference:
-    def test_ensemble_returns_valid_output(self):
-        from src.ml.inference import get_ensemble
-
-        ensemble = get_ensemble()
+    def test_missing_models_fail_closed(self, tmp_path):
+        ensemble = KerasEnsemble(
+            efficientnet_path=str(tmp_path / "missing-efficientnet.keras"),
+            vit_path=str(tmp_path / "missing-vit.keras"),
+        )
         dummy_image = np.random.rand(64, 64).astype(np.float32)
-        result = ensemble.predict(dummy_image)
 
-        assert "predictions" in result
-        assert "raw_scores" in result
-        assert "top_finding" in result
-        assert len(result["raw_scores"]) == len(CLASS_NAMES)
+        with pytest.raises(ModelUnavailableError):
+            ensemble.predict(dummy_image)
+
+    def test_preprocessing_is_deterministic(self, tmp_path):
+        ensemble = KerasEnsemble(
+            efficientnet_path=str(tmp_path / "missing-efficientnet.keras"),
+            vit_path=str(tmp_path / "missing-vit.keras"),
+        )
+        image = np.ones((64, 64), dtype=np.float32)
+        first = ensemble.preprocess(image)
+        second = ensemble.preprocess(image)
+
+        assert first.shape == (1, 224, 224, 3)
+        np.testing.assert_array_equal(first, second)
 
 
 

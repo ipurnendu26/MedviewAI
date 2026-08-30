@@ -1,6 +1,6 @@
 # MedView-AI
 
-MedView-AI is an end-to-end medical imaging platform for **binary classification of chest X-rays** (NORMAL vs PNEUMONIA) using deep learning. It features DICOM upload, in-memory de-identification (HIPAA Safe Harbor), ensemble inference (EfficientNet-B4 + Hybrid Vision Transformer), Grad-CAM explainability, HL7 FHIR R4 report generation, and full audit logging to PostgreSQL, all in a modern Streamlit dashboard.
+MedView-AI is a medical-imaging **research prototype** for binary chest X-ray classification experiments (NORMAL vs PNEUMONIA) using deep learning. It is not a diagnostic device and must not be used for clinical decisions. It features DICOM upload, in-memory de-identification (HIPAA Safe Harbor), ensemble inference (EfficientNet-B4 + Hybrid Vision Transformer), Grad-CAM explainability, HL7 FHIR R4 report generation, and full audit logging to PostgreSQL, all in a modern Streamlit dashboard.
 
 ---
 
@@ -11,7 +11,7 @@ MedView-AI is an end-to-end medical imaging platform for **binary classification
 - HL7 FHIR R4 DiagnosticReport JSON output for interoperability
 - PostgreSQL audit log and inference result storage (via SQLAlchemy ORM)
 - Single-page Streamlit dashboard with interactive results, confidence metrics, and downloadable artifacts
-- Soft-fail: works without PostgreSQL (logs warning, dummy predictions if models missing)
+- PostgreSQL is optional for local UI exploration; inference fails closed when trained model artifacts are missing
 - Docker Compose for local deployment (Streamlit + PostgreSQL)
 
 ---
@@ -54,7 +54,7 @@ MedView-AI is an end-to-end medical imaging platform for **binary classification
 - No external API gateway: Streamlit serves both UI and processing logic
 - Keras-native inference: models are loaded as `.keras` files; no ONNX runtime
 - Multi-stage Docker build: optimised image size for the dashboard container
-- Soft-fail design: the app works without PostgreSQL (logs a warning); models generate dummy predictions when `.keras` files are absent
+- Fail-closed inference: the UI reports missing model artifacts and never substitutes random predictions
 
 ---
 
@@ -79,6 +79,15 @@ MedView-AI is an end-to-end medical imaging platform for **binary classification
 | **Testing** | pytest | ≥ 8.0.1 | 8 tests across 5 test classes (DICOM, schemas, inference, explainability, integration) |
 | **Env Config** | python-dotenv | ≥ 1.0.1 | Load `.env` variables (e.g. `DATABASE_URL`) |
 | **Containerisation** | Docker + Docker Compose | — | Two-service stack: `dashboard` (Streamlit) + `db` (PostgreSQL) |
+
+---
+
+## Responsible-use limitations
+
+- This repository does not include trained model weights or claim a validated clinical performance level.
+- The included tests validate software behavior, schemas, DICOM handling and failure modes; they do not establish diagnostic accuracy.
+- The de-identification helper demonstrates selected tag removal and is not a substitute for an institutional HIPAA compliance review.
+- FHIR-shaped output is provided for interoperability experimentation, not certified clinical integration.
 
 ---
 

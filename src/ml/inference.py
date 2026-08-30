@@ -49,6 +49,10 @@ VIT_WEIGHT = 0.5
 CONFIDENCE_THRESHOLD = 0.5
 
 
+class ModelUnavailableError(RuntimeError):
+    """Raised when inference is requested without a trained model artifact."""
+
+
 class KerasEnsemble:
     """Loads and runs the EfficientNet-B4 + ViT Keras ensemble."""
 
@@ -73,9 +77,8 @@ class KerasEnsemble:
 
         if not self._has_any_model():
             print(
-                "[⚠] No models found (.keras). Inference will return "
-                "dummy predictions. Train models first: "
-                "python -m src.ml.train --data_dir ./data"
+                "[!] No trained .keras model was found. Inference is disabled. "
+                "Train a model first with: python -m src.ml.train --data_dir ./data"
             )
 
     # ---------------------------------------------------------------
@@ -201,8 +204,10 @@ class KerasEnsemble:
             combined = sum(scores_list) / total_weight if total_weight else sum(scores_list)
             combined = combined.squeeze()  # (NUM_CLASSES,)
         else:
-            # Dummy fallback — random scores for dev / demo
-            combined = np.random.rand(len(CLASS_NAMES)).astype(np.float32) * 0.3
+            raise ModelUnavailableError(
+                "Inference is unavailable because no trained model artifact is loaded. "
+                "Run the training pipeline and place the resulting .keras file in models/."
+            )
 
         # Build structured output
         predictions = []

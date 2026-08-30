@@ -29,7 +29,7 @@ from src.utils.dicom_utils import (
     extract_phi,
     dicom_to_numpy,
 )
-from src.ml.inference import get_ensemble, CLASS_NAMES
+from src.ml.inference import get_ensemble, CLASS_NAMES, ModelUnavailableError
 from src.ml.explain import (
     generate_heatmap_png,
     overlay_heatmap,
@@ -484,8 +484,13 @@ with tab_analysis:
             st.stop()
 
         # ── 4. Run inference ────────────────────────────────────
-        with st.spinner("Running ensemble inference …"):
-            result = ensemble.predict(pixel_array)
+        try:
+            with st.spinner("Running ensemble inference …"):
+                result = ensemble.predict(pixel_array)
+        except ModelUnavailableError as exc:
+            st.error(str(exc))
+            st.info("This research demo will not fabricate a prediction when model artifacts are missing.")
+            st.stop()
 
         top_finding = result["top_finding"]
         top_confidence = result["top_confidence"]
