@@ -73,9 +73,9 @@ class KerasEnsemble:
 
         if not self._has_any_model():
             print(
-                "[⚠] No models found (.keras). Inference will return "
-                "dummy predictions. Train models first: "
-                "python -m src.ml.train --data_dir ./data"
+                "[!] No trained model artifacts were found. "
+                "Inference is disabled until at least one validated .keras model is available. "
+                "Train models with: python -m src.ml.train --data_dir ./data"
             )
 
     # ---------------------------------------------------------------
@@ -201,8 +201,10 @@ class KerasEnsemble:
             combined = sum(scores_list) / total_weight if total_weight else sum(scores_list)
             combined = combined.squeeze()  # (NUM_CLASSES,)
         else:
-            # Dummy fallback — random scores for dev / demo
-            combined = np.random.rand(len(CLASS_NAMES)).astype(np.float32) * 0.3
+            raise RuntimeError(
+                "Inference is unavailable because no trained model artifacts are loaded. "
+                "Random or placeholder clinical predictions are intentionally disabled."
+            )
 
         # Build structured output
         predictions = []
