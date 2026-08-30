@@ -193,8 +193,13 @@ class TestStreamlitPipeline:
 
         pixel_array = dicom_to_numpy(ds)
         ensemble = get_ensemble()
-        result = ensemble.predict(pixel_array)
 
+        if not ensemble._has_any_model():
+            with pytest.raises(RuntimeError, match="no trained model artifacts"):
+                ensemble.predict(pixel_array)
+            return
+
+        result = ensemble.predict(pixel_array)
         assert "top_finding" in result
         assert result["top_finding"] in CLASS_NAMES
 
