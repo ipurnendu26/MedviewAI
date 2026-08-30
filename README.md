@@ -114,3 +114,26 @@ GitHub Actions workflow runs tests and checks on every push/pull request. See `.
 
 ## License
 MIT
+
+
+---
+
+## Safety, scope, and responsible use
+
+MedView-AI is an educational engineering project, not a medical device or clinical decision-support system.
+
+- It demonstrates configurable DICOM metadata de-identification; it is **not** a certification of HIPAA compliance.
+- It must not be used to diagnose, treat, or make decisions about patients.
+- Inference fails closed when validated model artifacts are unavailable. The application intentionally does not generate random placeholder predictions.
+- Model performance must be independently validated on representative external datasets before any real-world consideration.
+- Example data should be synthetic or properly de-identified before use.
+
+## Reproducibility checklist
+
+Before reporting model performance, document:
+
+1. Dataset source, license, and patient-level train/validation/test separation
+2. Class distribution and preprocessing
+3. Baseline model and evaluation metrics
+4. External validation results
+5. Known failure modes, subgroup limitations, and calibration
